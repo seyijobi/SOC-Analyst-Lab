@@ -132,10 +132,11 @@ The SSH configuration sample was recovered and checked separately. The 11 Decemb
 - [ ] Endpoint enrolment is deferred until the computer is ready. The operator confirmed that lab VMs and Hyper-V are currently unavailable. Confirm mobile scope before enrolment.
 - [x] **6.1 · Prometheus and Node Exporter reporting.** The Docker Compose deployment uses `~/soc/monitoring`, a persistent Prometheus data volume and a 30-second scrape interval. Both services were configured to use localhost. Prometheus reported `up 1` for Node Exporter and `node_memory_MemAvailable_bytes 8044339200` (7.49 GiB).
 - [x] **Grafana startup and Prometheus data source verified.** Grafana 13.4.0 reported `database: ok`; the operator signed in via the SSH tunnel and Grafana Explore graphed `up{job="node_exporter"}` at `1`. Grafana is configured to listen on localhost.
-- [ ] **6.3** Configure the Grafana proxy and single sign-on. **6.4** Add and verify the Wazuh and Loki data sources. Prometheus is already verified.
+- [ ] **6.3** Configure the Grafana proxy and single sign-on. **6.4** Add and verify a read-only Wazuh data source. Prometheus and Loki are verified.
 - [x] **6.5 · VPS health dashboard portion complete.** The operator confirmed the Grafana import and panel check for CPU, RAM and root filesystem usage. The importable source is at `grafana/vps-health.json`.
 - [x] **6.2 · Loki and log shipping verified.** Loki 3.7.11 was configured for localhost and seven-day retention. Grafana Alloy 1.21.2 reads only `ssh.service` journal entries and forwards them to Loki. An aggregate query returned **72 SSH entries in the last hour**.
-- [ ] Verify the Loki data source in Grafana. Additional Grafana dashboards, Uptime Kuma, case management, response automation and additional approved sources remain open.
+- [x] **6.4 · Loki data source verified.** Grafana Explore returned a time series for the rolling one-hour SSH journal count. This verifies the Grafana-to-Loki query for the approved source.
+- [ ] Additional Grafana dashboards, Uptime Kuma, case management, response automation and additional approved sources remain open.
 - [ ] Keep review hours, escalation contacts, recovery checks and the operational handover current.
 
 Evidence for the session record includes the operator’s console output, dashboard screenshots and the pilot decision log. The repository uses redacted summaries of that evidence. Credentials, key material, public host details, source IPs, raw production logs and client information belong in approved private records.
