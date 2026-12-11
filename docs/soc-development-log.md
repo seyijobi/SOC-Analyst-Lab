@@ -7,7 +7,7 @@ Record through **11 December 2026**. This is a redacted engineering record of th
 - Single-site internal pilot, one operator, 10 hours per week and a 6 pm UK review time. Planning scope was 5–10 computers with possible mobile enrolment. The initial inventory recorded six assets. Mobile enrolment remains open.
 - Hosting and backup budget cap increased to £80 per month. Ubuntu 24.04 LTS VPS memory increased to 12 GB. Confirm actual recurring cost, measured bandwidth and backup escalation contact.
 - Approved endpoint and server event logging. Later approvals cover alert-only Suricata inspection and Zeek connection metadata on the isolated test segment. Saved packet captures, packet payload storage, staff monitoring, vulnerability scanning and automated blocking remain deferred. Management and production traffic are outside the IDS test scope.
-- The project checklist stood at **22 of 71 complete (31.0%)**. Live Suricata delivery and the synthetic ET Open relay test passed. Continuous Zeek forwarding and live Zeek dashboard verification remain open.
+- The project checklist reached **23 of 71 complete (32.4%)** after the operator signed off step **2.8** on 11 Dec. Live Suricata delivery and the synthetic ET Open relay test passed. Continuous Zeek forwarding and live Zeek dashboard verification remain open.
 - December checkpoint work was limited to the VPS and dashboard while additional hardware was pending for the local Windows lab.
 
 ## 2. Architecture
@@ -76,6 +76,7 @@ flowchart LR
 ## 6. Backlog and evidence boundaries
 
 - [x] Confirm the 11 Dec snapshot in the backup journal.
+- [x] **2.8** SOC backups configured and test-restored. The operator signed off the verified sample restore on 11 Dec.
 - [x] Verify a synthetic backup failure reaches the Wazuh dashboard.
 - [x] Verify the temporary systemd service returns the expected failure status.
 - [x] Verify the controlled service failure produced a Wazuh manager alert.
