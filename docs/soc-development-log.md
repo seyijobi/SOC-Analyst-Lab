@@ -7,7 +7,7 @@ Record through **11 December 2026**. This is a redacted engineering record of th
 - Single-site internal pilot, one operator, 10 hours per week and a 6 pm UK review time. Planning scope was 5–10 computers with possible mobile enrolment. The initial inventory recorded six assets. Mobile enrolment remains open.
 - Hosting and backup budget cap increased to £80 per month. Ubuntu 24.04 LTS VPS memory increased to 12 GB. Confirm actual recurring cost, measured bandwidth and backup escalation contact.
 - Approved endpoint and server event logging. Later approvals cover alert-only Suricata inspection and Zeek connection metadata on the isolated test segment. Saved packet captures, packet payload storage, staff monitoring, vulnerability scanning and automated blocking remain deferred. Management and production traffic are outside the IDS test scope.
-- The project checklist records **24 of 71 complete (33.8%)**. The isolated Authentik database restore closed **9.7**, and successful collection of host metrics closed **6.1**. The successful 11 Dec sample restore added evidence to step **2.8**, which was already complete for the pilot. Live Suricata delivery and the synthetic ET Open relay test passed. Continuous Zeek forwarding and live Zeek dashboard verification remain open.
+- The project checklist records **25 of 71 complete (35.2%)**. The verified SSH journal pipeline closed **6.2**. The isolated Authentik database restore closed **9.7**, and successful collection of host metrics closed **6.1**. The successful 11 Dec sample restore added evidence to step **2.8**, which was already complete for the pilot. Live Suricata delivery and the synthetic ET Open relay test passed. Continuous Zeek forwarding and live Zeek dashboard verification remain open.
 - December checkpoint work was limited to the VPS and dashboard while additional hardware was pending for the local Windows lab.
 
 ## 2. Architecture
@@ -134,7 +134,8 @@ The SSH configuration sample was recovered and checked separately. The 11 Decemb
 - [x] **Grafana startup and Prometheus data source verified.** Grafana 13.4.0 reported `database: ok`; the operator signed in via the SSH tunnel and Grafana Explore graphed `up{job="node_exporter"}` at `1`. Grafana is configured to listen on localhost.
 - [ ] **6.3** Configure the Grafana proxy and single sign-on. **6.4** Add and verify the Wazuh and Loki data sources. Prometheus is already verified.
 - [x] **6.5 · VPS health dashboard portion complete.** The operator confirmed the Grafana import and panel check for CPU, RAM and root filesystem usage. The importable source is at `grafana/vps-health.json`.
-- [ ] **6.2** Configure Loki and a log shipper for approved sources. Additional Grafana dashboards, Uptime Kuma, case management and response automation remain open.
+- [x] **6.2 · Loki and log shipping verified.** Loki 3.7.11 was configured for localhost and seven-day retention. Grafana Alloy 1.21.2 reads only `ssh.service` journal entries and forwards them to Loki. An aggregate query returned **72 SSH entries in the last hour**.
+- [ ] Verify the Loki data source in Grafana. Additional Grafana dashboards, Uptime Kuma, case management, response automation and additional approved sources remain open.
 - [ ] Keep review hours, escalation contacts, recovery checks and the operational handover current.
 
 Evidence for the session record includes the operator’s console output, dashboard screenshots and the pilot decision log. The repository uses redacted summaries of that evidence. Credentials, key material, public host details, source IPs, raw production logs and client information belong in approved private records.
