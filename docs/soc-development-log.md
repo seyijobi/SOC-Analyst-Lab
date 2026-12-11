@@ -77,6 +77,8 @@ flowchart LR
 
 - [x] Confirm the 11 Dec snapshot in the backup journal.
 - [x] **2.8** SOC backups configured and test-restored. The operator signed off the verified sample restore on 11 Dec.
+- [x] A transient systemd 255 service used an encrypted Restic credential to open the 11 Dec snapshot and list the test file. The service exited with status `0`. TPM support was partial, so the test used the host key. Systemd reported that the key resides on unencrypted media. Restic reported an unavailable local cache and completed the listing.
+- [ ] Confirm off-VPS recovery access before switching the scheduled backup to the encrypted credential.
 - [x] Verify a synthetic backup failure reaches the Wazuh dashboard.
 - [x] Verify the temporary systemd service returns the expected failure status.
 - [x] Verify the controlled service failure produced a Wazuh manager alert.
