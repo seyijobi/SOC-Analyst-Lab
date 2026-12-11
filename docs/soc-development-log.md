@@ -87,6 +87,7 @@ flowchart LR
 - [x] Verify dashboard visibility for the controlled failure event at 16:54:45.175 UTC.
 - [ ] Deploy the dedicated Zeek sensor when hardware is available. Verify continuous metadata delivery and indexed dashboard visibility on the approved test segment.
 - [ ] Verify stable relay coverage and complete IDS tuning observations. Inline prevention needs separate approval and a documented rollback.
+- [x] Wazuh agent inventory checked on 11 Dec. The manager was `Active/Local` and the only enrolled Windows endpoint was `Disconnected`. The endpoint last checked in on 2 Dec 2026 at 15:45:40 UTC.
 - [ ] Document persistent endpoint connectivity and further enrolment. Confirm mobile scope before enrolment.
 - [ ] Continue only approved log sources. Grafana, Prometheus, Loki, Uptime Kuma, case management, response automation and wider integration work remain future phases.
 - [ ] Keep review hours, escalation contacts, recovery checks and the operational handover current.
