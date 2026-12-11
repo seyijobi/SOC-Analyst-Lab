@@ -73,6 +73,18 @@ flowchart LR
 | IDS tuning | Keep the isolated interface and IDS mode. Record enabled signatures, representative alert fields, noise and any rule adjustments. | Confirm false positives and intended allow/block behaviour before seeking approval for IPS. |
 | Backup verification | Check the scheduled unit exit status, then look for a saved snapshot in the job journal. Record a separate restore check and its result. | Service exit, snapshot evidence and restore evidence each answer a different question. |
 
+### Reconnect the Windows endpoint
+
+1. On the Windows endpoint, check `Get-Service -Name WazuhSvc`. Look for `Running`.
+2. In PowerShell, start the local port forward. Replace both placeholders with the approved SSH key path and SOC VPS hostname. Keep this window open.
+
+   ```powershell
+   ssh -N -o ExitOnForwardFailure=yes -i 'PATH_TO_SOC_SSH_KEY' -L 127.0.0.1:1514:127.0.0.1:1514 socadmin@SOC_VPS_HOST
+   ```
+
+3. In a separate session on the SOC VPS, run `/var/ossec/bin/agent_control -l` inside the manager container. Confirm agent `001` shows `Active`.
+4. If SSH returns `Permission denied (publickey)`, verify the destination and the key path against the known working admin login. If the agent log shows `Connection refused` on `127.0.0.1:1514`, verify the local tunnel is running.
+
 ## 6. Backlog and evidence boundaries
 
 - [x] Confirm the 11 Dec snapshot in the backup journal.
@@ -88,7 +100,8 @@ flowchart LR
 - [ ] Deploy the dedicated Zeek sensor when hardware is available. Verify continuous metadata delivery and indexed dashboard visibility on the approved test segment.
 - [ ] Verify stable relay coverage and complete IDS tuning observations. Inline prevention needs separate approval and a documented rollback.
 - [x] Wazuh agent inventory checked on 11 Dec. The manager was `Active/Local` and the only enrolled Windows endpoint was `Disconnected`. The endpoint last checked in on 2 Dec 2026 at 15:45:40 UTC.
-- [ ] Document persistent endpoint connectivity and further enrolment. Confirm mobile scope before enrolment.
+- [x] Restored connectivity to the enrolled Windows endpoint on 11 Dec. The service was running, the local agent log reported a refused connection to loopback TCP port 1514, and the first SSH attempt to the VPS failed public-key authentication. The tunnel authenticated with the approved SOC SSH key, and the manager then showed agent `001` as `Active`.
+- [ ] Validate endpoint connectivity after restart and plan further enrolment. Confirm mobile scope before enrolment.
 - [ ] Continue only approved log sources. Grafana, Prometheus, Loki, Uptime Kuma, case management, response automation and wider integration work remain future phases.
 - [ ] Keep review hours, escalation contacts, recovery checks and the operational handover current.
 
