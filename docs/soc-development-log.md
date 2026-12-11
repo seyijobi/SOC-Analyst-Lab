@@ -45,7 +45,7 @@ flowchart LR
 | 11 Dec | Verified all three Wazuh containers were up. Matched two manager **5710** invalid-user records at **15:49:29 UTC** to the dashboard. Verified the operator’s **5715** public-key login and reviewed invalid-user events from two sources. Successfully queried the dashboard by rule ID, IP and date range. | No indexed SSH authentication-success matches from either failed source in the reviewed windows. The conclusion is limited to those sources, rules and windows. |
 | 11 Dec | Latest scheduled backup service reported **success**, exit status **0**, and ran **03:30:00–03:30:21 GMT**. The operator confirmed that the job journal recorded a saved snapshot. | Restore from this specific snapshot has yet to be checked. |
 | 11 Dec | In `wazuh-logtest`, synthetic backup results matched success rule **110554** (level 3) and failure rule **110555** (level 7). One synthetic failure message sent through local syslog was visible in Wazuh Threat Hunting at **16:42:44.619 UTC**. The expanded alert showed the backup program tag, `result=exit-code`, rule **110555** and level **7**. | This test verified the path from syslog to the dashboard. It did not exercise a real Restic failure or the service hook’s failure branch. |
-| 11 Dec | A temporary systemd service using a copy of the backup service’s `ExecStopPost` hook intentionally exited with status **1**. Systemd returned **`Result=exit-code`**. The Wazuh manager alert log recorded a new **110555** event at **16:54:45.175 UTC**, with level **7** and `result=exit-code`. | The copied hook reached the Wazuh manager. Dashboard visibility for this specific event is pending. The earlier manual syslog event was already verified in the dashboard. |
+| 11 Dec | A temporary systemd service using a copy of the backup service’s `ExecStopPost` hook intentionally exited with status **1**. Systemd returned **`Result=exit-code`**. The Wazuh manager alert log recorded a new **110555** event at **16:54:45.175 UTC**, with level **7** and `result=exit-code`. | Wazuh Threat Hunting showed two level-7 alerts for rule **110555**. The controlled service test appeared at **16:54:45 UTC** and the manual syslog test at **16:42:44 UTC**. |
 
 ## 4. Troubleshooting and root causes
 
@@ -79,7 +79,7 @@ flowchart LR
 - [x] Verify a synthetic backup failure reaches the Wazuh dashboard.
 - [x] Verify the temporary systemd service returns the expected failure status.
 - [x] Verify the controlled service failure produced a Wazuh manager alert.
-- [ ] Verify dashboard visibility for the controlled failure event at 16:54:45.175 UTC.
+- [x] Verify dashboard visibility for the controlled failure event at 16:54:45.175 UTC.
 - [ ] Deploy the dedicated Zeek sensor when hardware is available. Verify continuous metadata delivery and indexed dashboard visibility on the approved test segment.
 - [ ] Verify stable relay coverage and complete IDS tuning observations. Inline prevention needs separate approval and a documented rollback.
 - [ ] Document persistent endpoint connectivity and further enrolment. Confirm mobile scope before enrolment.
