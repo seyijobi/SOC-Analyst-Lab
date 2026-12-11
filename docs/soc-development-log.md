@@ -85,7 +85,21 @@ flowchart LR
 3. In a separate session on the SOC VPS, run `/var/ossec/bin/agent_control -l` inside the manager container. Confirm agent `001` shows `Active`.
 4. If SSH returns `Permission denied (publickey)`, verify the destination and the key path against the known working admin login. If the agent log shows `Connection refused` on `127.0.0.1:1514`, verify the local tunnel is running.
 
-### Step 9.1 · Recovery test plan for review
+### Step 9.1 · Wider SOC test plan for review
+
+| Test | Pass condition and evidence | Latest result |
+| --- | --- | --- |
+| Windows endpoint to Wazuh | A labelled Windows test event appears in Wazuh Discover under the expected agent. Record event ID, agent ID, timestamp and matching alert. | Passed on DIAMOND (`001`), event `901`. Further enrolment waits for lab hardware. |
+| VPS SSH and Authentik sign-in | Match an approved operator sign-in to the corresponding alert for each source. Record the timestamp and rule ID. | SSH success `5715` and Authentik sign-in `110552` verified. |
+| Backup failure delivery | A disposable test service exercises the backup reporting hook and the expected alert appears in Wazuh. Record the test time and rule ID. | Passed with rule `110555`. |
+| Backup recovery | Restic recovers the selected files and an isolated PostgreSQL restore completes. Record snapshot ID, table count and what the timing includes. | Passed under 9.7. Recovered 230 public tables in 15 seconds of PostgreSQL restore time. |
+| Suricata relay | An alert from the approved isolated segment reaches Wazuh. Match the sensor and dashboard records using their timestamp and rule ID. | Live lab delivery passed. Stable relay coverage and tuning remain open. |
+| Live Zeek metadata | A live connection record from the approved isolated segment reaches Wazuh with the expected source and destination fields. | Offline sample passed. Live verification waits for lab hardware. |
+| Alert to case and notification | A selected test alert reaches the dashboard, creates a case and delivers a notification to the intended recipient. Record the alert and case identifiers and the delivery time. | Pending until case management and notification integrations are ready. |
+
+For each run, record the date and time zone, source, expected result, actual result and a redacted evidence reference. If an event is missing, check source generation, manager receipt and dashboard indexing in that order before rerunning it. Staff monitoring, saved packet capture, vulnerability scanning and automatic blocking remain outside the current approval.
+
+### Backup recovery procedure
 
 1. Select a Backblaze B2 snapshot that contains the Authentik database archive and SSH configuration sample. Record the snapshot ID and timestamp.
 2. Restore the selected files to a restricted staging directory. Confirm that the SSH sample is readable and verify its integrity against a recorded checksum if one is available.
