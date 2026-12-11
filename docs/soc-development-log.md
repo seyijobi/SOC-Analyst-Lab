@@ -101,6 +101,7 @@ flowchart LR
 - [ ] Verify stable relay coverage and complete IDS tuning observations. Inline prevention needs separate approval and a documented rollback.
 - [x] Wazuh agent inventory checked on 11 Dec. The manager was `Active/Local` and the only enrolled Windows endpoint was `Disconnected`. The endpoint last checked in on 2 Dec 2026 at 15:45:40 UTC.
 - [x] Restored connectivity to the enrolled Windows endpoint on 11 Dec. The service was running, the local agent log reported a refused connection to loopback TCP port 1514, and the first SSH attempt to the VPS failed public-key authentication. The tunnel authenticated with the approved SOC SSH key, and the manager then showed agent `001` as `Active`. The operator signed off the reconnect check.
+- [x] Verified Windows event delivery on 11 Dec. The operator created Application event `901` with source `EventCreate` on DIAMOND and found the matching test message in Wazuh Discover for agent `001`. The first local attempt required administrator privileges.
 - [ ] Validate endpoint connectivity after restart and plan further enrolment. Confirm mobile scope before enrolment.
 - [ ] Continue only approved log sources. Grafana, Prometheus, Loki, Uptime Kuma, case management, response automation and wider integration work remain future phases.
 - [ ] Keep review hours, escalation contacts, recovery checks and the operational handover current.
