@@ -43,7 +43,7 @@ flowchart LR
 | 2 Dec | Verified a Zeek offline sample through the live Wazuh receiver, fixed an index mapping conflict, and verified the corrected source field in the dashboard. Retired the temporary Zeek rule and verified manager recovery. | Continuous Zeek forwarding and live dashboard visibility pending a dedicated sensor. |
 | 2 Dec | Configured Suricata EVE as a separate OPNsense remote syslog target. Verified Windows relay listener and OPNsense TCP connection. Added and tested the custom decoder and Wazuh rules **110561** and **110562**. Verified a live lab alert and a synthetic ET Open event in Wazuh. | Review sensor and relay availability during IDS tuning. |
 | 11 Dec | Verified all three Wazuh containers were up. Matched two manager **5710** invalid-user records at **15:49:29 UTC** to the dashboard. Verified the operator’s **5715** public-key login and reviewed invalid-user events from two sources. Successfully queried the dashboard by rule ID, IP and date range. | No indexed SSH authentication-success matches from either failed source in the reviewed windows. The conclusion is limited to those sources, rules and windows. |
-| 11 Dec | Latest scheduled backup service reported **success**, exit status **0**, and ran **03:30:00–03:30:21 GMT**. A previous scheduled run had a logged snapshot and the earlier restores passed. | Check the 11 Dec journal for the snapshot ID. This checkpoint verified the service exit only. |
+| 11 Dec | Latest scheduled backup service reported **success**, exit status **0**, and ran **03:30:00–03:30:21 GMT**. The operator confirmed that the job journal recorded a saved snapshot. | Exercise backup failure notification. Restore from this specific snapshot has yet to be checked. |
 
 ## 4. Troubleshooting and root causes
 
@@ -73,7 +73,8 @@ flowchart LR
 
 ## 6. Backlog and evidence boundaries
 
-- [ ] Confirm the 11 Dec snapshot in the backup journal and exercise backup failure notification.
+- [x] Confirm the 11 Dec snapshot in the backup journal.
+- [ ] Exercise backup failure notification.
 - [ ] Deploy the dedicated Zeek sensor when hardware is available. Verify continuous metadata delivery and indexed dashboard visibility on the approved test segment.
 - [ ] Verify stable relay coverage and complete IDS tuning observations. Inline prevention needs separate approval and a documented rollback.
 - [ ] Document persistent endpoint connectivity and further enrolment. Confirm mobile scope before enrolment.
