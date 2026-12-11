@@ -1,0 +1,83 @@
+# Cezart SOC pilot development log
+
+Record through **11 December 2026**. This is a redacted engineering record of the pilot sessions, observed results, troubleshooting and remaining work.
+
+## 1. Scope and operating decisions
+
+- Single-site internal pilot, one operator, 10 hours per week and a 6 pm UK review time. Planning scope was 5–10 computers with possible mobile enrolment. The initial inventory recorded six assets. Mobile enrolment remains open.
+- Hosting and backup budget cap increased to £80 per month. Ubuntu 24.04 LTS VPS memory increased to 12 GB. Confirm actual recurring cost, measured bandwidth and backup escalation contact.
+- Approved endpoint and server event logging. Later approvals cover alert-only Suricata inspection and Zeek connection metadata on the isolated test segment. Saved packet captures, packet payload storage, staff monitoring, vulnerability scanning and automated blocking remain deferred. Management and production traffic are outside the IDS test scope.
+- The project checklist stood at **22 of 71 complete (31.0%)**. Live Suricata delivery and the synthetic ET Open relay test passed. Continuous Zeek forwarding and live Zeek dashboard verification remain open.
+- December checkpoint work was limited to the VPS and dashboard while additional hardware was pending for the local Windows lab.
+
+## 2. Architecture
+
+```mermaid
+flowchart LR
+    K["Kali test VM"] -->|Isolated VMware test segment| O["OPNsense + Suricata IDS"]
+    O -->|Firewall logs and Suricata EVE syslog| R["Windows SSH relay"]
+    R --> M["Wazuh manager"]
+    U["VPS SSH, Authentik and backup events"] -->|Local rsyslog| M
+    W["Windows endpoint agent"] -->|Pilot SSH tunnel| M
+    M -->|Filebeat| I["Wazuh indexer"]
+    I --> D["Wazuh dashboard"]
+```
+
+- Separate host-only management and IDS test networks. The temporary NAT uplink was used to fetch IDS rules, then removed from the default routing path. Management access was checked afterwards.
+- Wazuh single-node deployment uses Docker Compose. Manager, indexer and dashboard are separate containers. Dashboard access uses a local SSH forward. Syslog enters through a loopback-bound VPS listener. The Windows relay must be running for local firewall and Suricata forwarding.
+- Authentik provides pilot identity and TOTP MFA. Caddy terminates public HTTPS for the verified Authentik readiness endpoint. SSO integration with other applications is a separate task.
+- Restic writes off-server backups to Backblaze B2. A systemd timer starts the backup and a service hook reports the outcome to Wazuh through rsyslog.
+
+## 3. Session record
+
+| Date | Work and evidence | Open items |
+| --- | --- | --- |
+| 26 Nov | Confirmed pilot scope, approval boundaries, operator hours, budget and asset baseline. Patched the VPS, verified key-based admin SSH and the effective root/password login restrictions, checked DNS and clock sync, and confirmed the memory upgrade. | Confirm mobile enrolment, measured bandwidth and escalation cover. |
+| 26 Nov | Ran a Docker test container and connected Portainer to its local environment. Recovered from the first-run Portainer setup timeout/403 and verified dashboard access. Verified Authentik readiness, admin access and TOTP sign-in. | Verify application-specific SSO integrations as they are deployed. |
+| 26 Nov | Verified OPNsense management access and local firewall logging. Verified Restic test-file restore and Authentik PostgreSQL archive restore from B2. Confirmed a scheduled backup covering Authentik and SSH hardening configuration. | Maintain tested restore coverage as services are added. |
+| 26–27 Nov | Brought up Wazuh manager, indexer and dashboard. Resolved startup failures involving permissions on mounted indexer/dashboard files and verified dashboard sign-in with the rotated admin password. | Continue periodic health and ingestion checks. |
+| 27 Nov | Enrolled a pilot Windows endpoint. Resolved MSI error 1925 by running the install from elevated PowerShell. Verified the running service, active manager enrolment and one Wazuh alert for a controlled Windows Security event **4625**. Verified a normal HTTPS firewall event through the Windows relay and retired the temporary firewall test rule. | Replace the pilot tunnels with a persistent approved connection before wider enrolment. |
+| 1–2 Dec | Recorded GLPI as the planned IT asset and support-ticket tool. Verified Caddy HTTP-to-HTTPS redirect and trusted HTTPS readiness response. Confirmed Wazuh received VPS SSH, Authentik sign-in and scheduled backup outcomes. The Authentik test matched rule **110552**. | Email and additional cloud audit sources deferred. Backup failure notification remains untested. |
+| 2 Dec | Configured real-time Wazuh file integrity monitoring for a dedicated Windows test folder and verified a file-creation alert. | Vulnerability detection and paid EDR deferred. |
+| 2 Dec | Separated OPNsense management and test interfaces. Verified an ICMP alert in Suricata; earlier UDP/53 alerts were separate traffic. Used a temporary NAT interface to update ET Open and confirmed five enabled alert signatures, **2404300–2404304**. Verified the default IPv4 route was removed and management access still worked. | Dedicated mirror/SPAN or tap deferred. Continue alert-only tuning after live sensor coverage is established. |
+| 2 Dec | Verified a Zeek offline sample through the live Wazuh receiver, fixed an index mapping conflict, and verified the corrected source field in the dashboard. Retired the temporary Zeek rule and verified manager recovery. | Continuous Zeek forwarding and live dashboard visibility pending a dedicated sensor. |
+| 2 Dec | Configured Suricata EVE as a separate OPNsense remote syslog target. Verified Windows relay listener and OPNsense TCP connection. Added and tested the custom decoder and Wazuh rules **110561** and **110562**. Verified a live lab alert and a synthetic ET Open event in Wazuh. | Review sensor and relay availability during IDS tuning. |
+| 11 Dec | Verified all three Wazuh containers were up. Matched two manager **5710** invalid-user records at **15:49:29 UTC** to the dashboard. Verified the operator’s **5715** public-key login and reviewed invalid-user events from two sources. Successfully queried the dashboard by rule ID, IP and date range. | No indexed SSH authentication-success matches from either failed source in the reviewed windows. The conclusion is limited to those sources, rules and windows. |
+| 11 Dec | Latest scheduled backup service reported **success**, exit status **0**, and ran **03:30:00–03:30:21 GMT**. A previous scheduled run had a logged snapshot and the earlier restores passed. | Check the 11 Dec journal for the snapshot ID. This checkpoint verified the service exit only. |
+
+## 4. Troubleshooting and root causes
+
+| Symptom | Diagnosis and response | Verification |
+| --- | --- | --- |
+| Dashboard tunnel refused connections | The local tunnel can be unavailable independently of Wazuh. When the dashboard/indexer containers repeatedly restarted, their logs showed permission errors on mounted configuration files. Restored service access and checked the configured loopback ports. | All three containers up and dashboard search returned manager events on 11 Dec. |
+| Windows Wazuh agent service was missing after installing | MSI log identified error 1925. Used an elevated PowerShell installer process and verified exit code 0. Subsequent enrolment and the Windows alert were checked in the manager. | Active agent and one deliberate Windows 4625 event matched. |
+| OPNsense dashboard unreachable from Windows | Checked VMware network assignment and management addressing. Restored access via the host-only management segment. | HTTPS reachable and LAN entries visible in OPNsense Live View. |
+| Duplicate secure receiver blocks or invalid Compose override | Wazuh validation rejected duplicate secure receivers. Kept one secure agent receiver and a distinct local TCP syslog receiver. Corrected the Compose YAML placement before recreating the manager. | Compose validation and loopback port check passed. |
+| rsyslog rejected the backup-status filter | The end-of-line dollar sign required appropriate quoting or escaping in the rsyslog configuration. Validated the configuration before applying the fix. | Backup outcome reached Wazuh. Failure notification still to be exercised. |
+| Zeek package would not install on Kali | APT selected an obsolete package incompatible with the host's libc version. Used the official Zeek container on Ubuntu for an offline test. Zeek reported **9.0.1** and produced two `conn.log` records from its public sample trace. | Offline JSON decoded in Wazuh. A separate live sensor is still needed. |
+| Tagged Zeek events decoded as raw input but failed with a syslog header | The predecoder recognised `cezart-zeek`, but the JSON decoder did not match the tagged message. Added a tag-specific decoder and a temporary marker-gated level-3 rule **110560**. | Phases 2 and 3 passed in logtest, then a live syslog send wrote an alert to the manager. |
+| Zeek alert in manager log, zero dashboard hits | Filebeat reported HTTP 400. Zeek’s dotted `id.*` keys produced an object at `data.id`, already mapped as a keyword. Renamed the four endpoint keys and put the fields under `cezart_zeek`. | The new **110560** alert was indexed. The expanded document contained `data.cezart_zeek.orig_h`. The test rule was archived and the manager returned to running. |
+| Suricata alerts visible in OPNsense only | Enabled EVE output, added a Suricata-specific remote target, restored the Windows relay and confirmed source connection. Wazuh pre-decoded the `suricata` tag but needed a JSON decoder for that tag and a rule to create an alert. | Ruleset tests passed. Live isolated DNS alerts appeared under **110561** and expanded dashboard details showed source, destination and port. |
+| Search for the bare Suricata signature ID returned zero results | The expanded indexed lab event stored the large SID as **4294967294.000000**. Used the Wazuh rule ID to locate records. Also cleared conflicting severity filters and corrected an accidentally zero-width time range. | Corrected searches found the historical rows. After disabling the lab signature, a five-minute window showed no new **110561** alerts. |
+| ET Open relay test produced zero hits initially | The console JSON was missing quotes around the signature key and the dashboard was still searching the lab rule **110561**. Corrected the JSON and searched **110562**. | The indexed synthetic event contained signature **2404300**, the test marker and Wazuh alert level 3. |
+
+## 5. Repeatable checks
+
+| Check | Evidence to capture | Interpretation |
+| --- | --- | --- |
+| Wazuh container health | On VPS, Compose status for manager, indexer and dashboard. After a manager restart, wait for `wazuh-remoted` and `wazuh-analysisd`. | Confirms component readiness. |
+| Log delivery | Match event time and rule ID from manager alert log to Threat Hunting Events. Expand one document and verify its decoded fields. | Confirms the manager, indexer and dashboard path worked for that event. |
+| SSH triage | For **5710**, capture invalid user, source and time. Search **5715** with the same source and date range. Compare successful admin events with the operator’s session and public-key authentication. | Report the result for the searched window. Two log records can describe one connection. GeoIP gives an approximate IP location. |
+| IDS tuning | Keep the isolated interface and IDS mode. Record enabled signatures, representative alert fields, noise and any rule adjustments. | Confirm false positives and intended allow/block behaviour before seeking approval for IPS. |
+| Backup verification | Check the scheduled unit exit status, then look for a saved snapshot in the job journal. Record a separate restore check and its result. | Service exit, snapshot evidence and restore evidence each answer a different question. |
+
+## 6. Backlog and evidence boundaries
+
+- [ ] Confirm the 11 Dec snapshot in the backup journal and exercise backup failure notification.
+- [ ] Deploy the dedicated Zeek sensor when hardware is available. Verify continuous metadata delivery and indexed dashboard visibility on the approved test segment.
+- [ ] Verify stable relay coverage and complete IDS tuning observations. Inline prevention needs separate approval and a documented rollback.
+- [ ] Document persistent endpoint connectivity and further enrolment. Confirm mobile scope before enrolment.
+- [ ] Continue only approved log sources. Grafana, Prometheus, Loki, Uptime Kuma, case management, response automation and wider integration work remain future phases.
+- [ ] Keep review hours, escalation contacts, recovery checks and the operational handover current.
+
+Evidence for the session record includes the operator’s console output, dashboard screenshots and the pilot decision log. The repository uses redacted summaries of that evidence. Credentials, key material, public host details, source IPs, raw production logs and client information belong in approved private records.
