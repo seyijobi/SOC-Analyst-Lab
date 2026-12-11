@@ -131,7 +131,9 @@ The SSH configuration sample was recovered and checked separately. The 11 Decemb
 - [x] Post-restart connection check passed on 11 Dec. The operator reported that the Wazuh dashboard showed DIAMOND (`001`) as `Active` after reopening the SSH tunnel.
 - [ ] Endpoint enrolment is deferred until the computer is ready. The operator confirmed that lab VMs and Hyper-V are currently unavailable. Confirm mobile scope before enrolment.
 - [x] **6.1 · Prometheus and Node Exporter reporting.** The Docker Compose deployment uses `~/soc/monitoring`, a persistent Prometheus data volume and a 30-second scrape interval. Both services were configured to use localhost. Prometheus reported `up 1` for Node Exporter and `node_memory_MemAvailable_bytes 8044339200` (7.49 GiB).
-- [ ] Set up Grafana for the VPS health dashboard. Loki, Uptime Kuma, case management, response automation and integration of additional approved sources remain open.
+- [x] **Grafana startup and Prometheus data source verified.** Grafana 13.4.0 reported `database: ok`; the operator signed in via the SSH tunnel and Grafana Explore graphed `up{job="node_exporter"}` at `1`. Grafana is configured to listen on localhost.
+- [ ] **6.3** Configure the Grafana proxy and single sign-on. **6.4** Add and verify the Wazuh and Loki data sources. Prometheus is already verified.
+- [ ] Build the VPS health dashboard in Grafana. Uptime Kuma, case management, response automation and additional approved sources remain open.
 - [ ] Keep review hours, escalation contacts, recovery checks and the operational handover current.
 
 Evidence for the session record includes the operator’s console output, dashboard screenshots and the pilot decision log. The repository uses redacted summaries of that evidence. Credentials, key material, public host details, source IPs, raw production logs and client information belong in approved private records.
