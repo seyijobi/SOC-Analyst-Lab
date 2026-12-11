@@ -85,6 +85,15 @@ flowchart LR
 3. In a separate session on the SOC VPS, run `/var/ossec/bin/agent_control -l` inside the manager container. Confirm agent `001` shows `Active`.
 4. If SSH returns `Permission denied (publickey)`, verify the destination and the key path against the known working admin login. If the agent log shows `Connection refused` on `127.0.0.1:1514`, verify the local tunnel is running.
 
+### Step 9.1 · Recovery test plan for review
+
+1. Select a Backblaze B2 snapshot that contains the Authentik database archive and SSH configuration sample. Record the snapshot ID and timestamp.
+2. Restore the selected files to a restricted staging directory. Confirm that the SSH sample is readable and verify its integrity against a recorded checksum if one is available.
+3. Restore the database archive to an isolated PostgreSQL test database. Verify that the restore completes and a read-only query returns expected schema or table information. Keep the production database outside the exercise.
+4. Record the outcome and elapsed restore time. Save redacted verification output and capture any failure before retrying.
+
+The 11 December check recovered one SSH configuration file. The wider exercise under 9.7 remains pending.
+
 ## 6. Backlog and evidence boundaries
 
 - [x] Confirm the 11 Dec snapshot in the backup journal.
@@ -103,7 +112,7 @@ flowchart LR
 - [x] Restored connectivity to the enrolled Windows endpoint on 11 Dec. The service was running, the local agent log reported a refused connection to loopback TCP port 1514, and the first SSH attempt to the VPS failed public-key authentication. The tunnel authenticated with the approved SOC SSH key, and the manager then showed agent `001` as `Active`. The operator signed off the reconnect check.
 - [x] Verified Windows event delivery on 11 Dec. The operator created Application event `901` with source `EventCreate` on DIAMOND and found the matching test message in Wazuh Discover for agent `001`. The first local attempt required administrator privileges.
 - [x] Post-restart connection check passed on 11 Dec. The operator reported that the Wazuh dashboard showed DIAMOND (`001`) as `Active` after reopening the SSH tunnel.
-- [ ] Plan further endpoint enrolment. Confirm mobile scope before enrolment.
+- [ ] Endpoint enrolment is deferred until the computer is ready. The operator confirmed that lab VMs and Hyper-V are currently unavailable. Confirm mobile scope before enrolment.
 - [ ] Continue only approved log sources. Grafana, Prometheus, Loki, Uptime Kuma, case management, response automation and wider integration work remain future phases.
 - [ ] Keep review hours, escalation contacts, recovery checks and the operational handover current.
 
