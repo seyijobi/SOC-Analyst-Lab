@@ -7,7 +7,7 @@ Record through **11 December 2026**. This is a redacted engineering record of th
 - Single-site internal pilot, one operator, 10 hours per week and a 6 pm UK review time. Planning scope was 5–10 computers with possible mobile enrolment. The initial inventory recorded six assets. Mobile enrolment remains open.
 - Hosting and backup budget cap increased to £80 per month. Ubuntu 24.04 LTS VPS memory increased to 12 GB. Confirm actual recurring cost, measured bandwidth and backup escalation contact.
 - Approved endpoint and server event logging. Later approvals cover alert-only Suricata inspection and Zeek connection metadata on the isolated test segment. Saved packet captures, packet payload storage, staff monitoring, vulnerability scanning and automated blocking remain deferred. Management and production traffic are outside the IDS test scope.
-- The project checklist records **23 of 71 complete (32.4%)** after the isolated Authentik database restore closed **9.7**. The successful 11 Dec sample restore added evidence to step **2.8**, which was already complete for the pilot. Live Suricata delivery and the synthetic ET Open relay test passed. Continuous Zeek forwarding and live Zeek dashboard verification remain open.
+- The project checklist records **24 of 71 complete (33.8%)**. The isolated Authentik database restore closed **9.7**, and successful collection of host metrics closed **6.1**. The successful 11 Dec sample restore added evidence to step **2.8**, which was already complete for the pilot. Live Suricata delivery and the synthetic ET Open relay test passed. Continuous Zeek forwarding and live Zeek dashboard verification remain open.
 - December checkpoint work was limited to the VPS and dashboard while additional hardware was pending for the local Windows lab.
 
 ## 2. Architecture
@@ -130,7 +130,8 @@ The SSH configuration sample was recovered and checked separately. The 11 Decemb
 - [x] Verified Windows event delivery on 11 Dec. The operator created Application event `901` with source `EventCreate` on DIAMOND and found the matching test message in Wazuh Discover for agent `001`. The first local attempt required administrator privileges.
 - [x] Post-restart connection check passed on 11 Dec. The operator reported that the Wazuh dashboard showed DIAMOND (`001`) as `Active` after reopening the SSH tunnel.
 - [ ] Endpoint enrolment is deferred until the computer is ready. The operator confirmed that lab VMs and Hyper-V are currently unavailable. Confirm mobile scope before enrolment.
-- [ ] Continue only approved log sources. Grafana, Prometheus, Loki, Uptime Kuma, case management, response automation and wider integration work remain future phases.
+- [x] **6.1 · Prometheus and Node Exporter reporting.** The Docker Compose deployment uses `~/soc/monitoring`, a persistent Prometheus data volume and a 30-second scrape interval. Both services were configured to use localhost. Prometheus reported `up 1` for Node Exporter and `node_memory_MemAvailable_bytes 8044339200` (7.49 GiB).
+- [ ] Set up Grafana for the VPS health dashboard. Loki, Uptime Kuma, case management, response automation and integration of additional approved sources remain open.
 - [ ] Keep review hours, escalation contacts, recovery checks and the operational handover current.
 
 Evidence for the session record includes the operator’s console output, dashboard screenshots and the pilot decision log. The repository uses redacted summaries of that evidence. Credentials, key material, public host details, source IPs, raw production logs and client information belong in approved private records.
