@@ -97,7 +97,7 @@ The SSH configuration sample was recovered and checked separately. The 11 Decemb
 ## 6. Backlog and evidence boundaries
 
 - [x] **9.7 · Backup restore test passed.** Verified the SSH configuration sample and restored the Authentik database archive into isolated PostgreSQL.
-- [ ] Confirm the temporary restore container was removed and clean up the private staging directory.
+- [x] Recovery test cleanup confirmed. The operator’s Docker listing showed only the healthy live PostgreSQL container for that image, and the operator confirmed removing the local staged Authentik archive and its staging directories.
 
 - [x] Confirm the 11 Dec snapshot in the backup journal.
 - [x] **2.8** SOC backups configured and test-restored. The operator signed off the verified sample restore on 11 Dec.
