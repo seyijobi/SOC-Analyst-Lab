@@ -7,7 +7,7 @@ Record through **11 December 2026**. This is a redacted engineering record of th
 - Single-site internal pilot, one operator, 10 hours per week and a 6 pm UK review time. Planning scope was 5–10 computers with possible mobile enrolment. The initial inventory recorded six assets. Mobile enrolment remains open.
 - Hosting and backup budget cap increased to £80 per month. Ubuntu 24.04 LTS VPS memory increased to 12 GB. Confirm actual recurring cost, measured bandwidth and backup escalation contact.
 - Approved endpoint and server event logging. Later approvals cover alert-only Suricata inspection and Zeek connection metadata on the isolated test segment. Saved packet captures, packet payload storage, staff monitoring, vulnerability scanning and automated blocking remain deferred. Management and production traffic are outside the IDS test scope.
-- The existing project checklist records **22 of 71 complete (31.0%)**. The successful 11 Dec sample restore added evidence to step **2.8**, which was already complete for the pilot. Live Suricata delivery and the synthetic ET Open relay test passed. Continuous Zeek forwarding and live Zeek dashboard verification remain open.
+- The project checklist records **23 of 71 complete (32.4%)** after the isolated Authentik database restore closed **9.7**. The successful 11 Dec sample restore added evidence to step **2.8**, which was already complete for the pilot. Live Suricata delivery and the synthetic ET Open relay test passed. Continuous Zeek forwarding and live Zeek dashboard verification remain open.
 - December checkpoint work was limited to the VPS and dashboard while additional hardware was pending for the local Windows lab.
 
 ## 2. Architecture
@@ -92,9 +92,12 @@ flowchart LR
 3. Restore the database archive to an isolated PostgreSQL test database. Verify that the restore completes and a read-only query returns expected schema or table information. Keep the production database outside the exercise.
 4. Record the outcome and elapsed restore time. Save redacted verification output and capture any failure before retrying.
 
-The 11 December check recovered one SSH configuration file. The wider exercise under 9.7 remains pending.
+The SSH configuration sample was recovered and checked separately. The 11 December database exercise under **9.7** used snapshot `de3f86a4`. Restic extracted a 9,652,496-byte archive, `pg_restore --list` read the table of contents, and the operator reported a successful restore to an isolated, network-disabled PostgreSQL container. A read-only query found **230 public tables**. PostgreSQL restore time was **15 seconds**, excluding archive retrieval and container startup. Authentik sign-in and a full service restart were outside the exercise.
 
 ## 6. Backlog and evidence boundaries
+
+- [x] **9.7 · Backup restore test passed.** Verified the SSH configuration sample and restored the Authentik database archive into isolated PostgreSQL.
+- [ ] Confirm the temporary restore container was removed and clean up the private staging directory.
 
 - [x] Confirm the 11 Dec snapshot in the backup journal.
 - [x] **2.8** SOC backups configured and test-restored. The operator signed off the verified sample restore on 11 Dec.
